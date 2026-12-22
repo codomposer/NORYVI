@@ -5,6 +5,10 @@
 
 A lightweight web browser for Windows, built to use as little RAM as possible.
 
+![NORYVI with five tabs open: four are asleep (moon icons) and the whole browser uses 64 MB](docs/images/screenshot.png)
+
+*Five tabs open. Four are asleep (moon icons), and the whole browser uses 64 MB.*
+
 NORYVI does not ship its own copy of Chromium. It drives the Microsoft Edge WebView2 engine that is already part of Windows 11, through a small native shell. Its memory savings come from how it manages that engine: tabs you aren't looking at go to sleep and then release their memory completely.
 
 ## Measured memory
