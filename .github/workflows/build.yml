@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build (warnings are errors)
+        run: dotnet build -c Release -warnaserror
+
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --verbosity minimal
+
+      - name: Publish
+        run: dotnet publish -c Release -o dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NORYVI-win-x64
+          path: |
+            dist/
+            !dist/*.pdb
+            !dist/*.xml

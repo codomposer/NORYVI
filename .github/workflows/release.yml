@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag such as v0.1.0 to build the zips and publish a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish (framework-dependent, needs .NET 11 Desktop Runtime)
+        run: dotnet publish -c Release -o out/fd
+
+      - name: Publish (self-contained, runs anywhere)
+        run: dotnet publish -c Release --self-contained -o out/sc
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}"
+          Remove-Item out/*/*.pdb, out/*/*.xml -ErrorAction SilentlyContinue
+          Compress-Archive out/fd/* "NORYVI-$v-win-x64.zip"
+          Compress-Archive out/sc/* "NORYVI-$v-win-x64-self-contained.zip"
+
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ github.ref_name }}"
+          gh release create $v "NORYVI-$v-win-x64.zip" "NORYVI-$v-win-x64-self-contained.zip" `
+            --title "NORYVI $v" --notes "See CHANGELOG.md for details."
